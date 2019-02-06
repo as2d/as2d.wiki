@@ -27,7 +27,11 @@ Next, create a `tsconfig.json` file if you are going to write your application i
 tsc --init
 ```
 
-Now, modify the `pacakge.json` script files. Currently, `as2d` requires some glue code to be built with the wasm binary when everything is compiled. The script should look like this:
+Now, modify the `pacakge.json` script files. Currently, `as2d` requires some glue code to be built with the wasm binary when everything is compiled. Include the file `node_modules/as2d/assembly/glue.ts` in your compilation like this:
+
+```
+asc node_modules/as2d/assembly/glue.ts assembly/index.ts [other command line args]
+```
 
 ```json
 {
