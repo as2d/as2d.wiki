@@ -1,1 +1,0 @@
-Welcome to the as2d wiki! Please check the pages for documentation on how to get started! Also, feel free to open up an issue for any needed help. This library is very experimental and built on an even more experimental technology.
