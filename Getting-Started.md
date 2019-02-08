@@ -1,6 +1,10 @@
 To get started, the fastest way is to clone the `as2d-example` repo [here](https://github.com/as2d/as2d-example). However there are a lot of steps to start from scratch.
 
-First, create a new node project.
+```
+git clone https://github.com/as2d/as2d-example.git
+```
+
+If you decide to create a new project from scratch, start with npm.
 
 ```
 npm init
