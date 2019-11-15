@@ -10,11 +10,11 @@ If you decide to create a new project from scratch, start with npm.
 npm init
 ```
 
-Once this is done, install the prerequisite libraries. Please note that `AssemblyScript` is actually a required dependency for the JavaScript linker to do it's job.
+Once this is done, install the prerequisite libraries. Please note that `AssemblyScript` is actually a required dependency for the JavaScript linker to do its job.
 
 ```
-npm install --save assemblyscript/assemblyscript as2d/as2d
-npm install --save-dev typescript parcel-bundler
+npm install --save assemblyscript as2d
+npm install --save-dev parcel-bundler typescript
 ```
 
 Next, assemble an `AssemblyScript` project.
@@ -25,11 +25,6 @@ npx asinit .
 
 This process scaffolds a bunch of files, and modifies `package.json` to contain some compilation scripts. You should remove the generated `index.js` file because it assumes you are trying to create a node package.
 
-Next, create a `tsconfig.json` file if you are going to write your application in TypeScript. This step is optional.
-
-```
-tsc --init
-```
 
 Now, modify the `pacakge.json` script files. Currently, `as2d` requires some glue code to be built with the wasm binary when everything is compiled. Include the file `node_modules/as2d/assembly/glue.ts` in your compilation like this:
 
@@ -40,26 +35,26 @@ asc node_modules/as2d/assembly/glue.ts assembly/index.ts [other command line arg
 ```json
 {
   "scripts": {
-    "asbuild:untouched": "asc node_modules/as2d/assembly/glue.ts assembly/index -b build/untouched.wasm -t build/untouched.wat --sourceMap --validate --debug --use Math=JSMath",
-    "asbuild:optimized": "asc node_modules/as2d/assembly/glue.ts assembly/index -b build/optimized.wasm -t build/optimized.wat --sourceMap --validate --optimize --use Math=JSMath"   
+    "asbuild:untouched": "asc node_modules/as2d/assembly/glue.ts assembly/index -b build/untouched.wasm -t build/untouched.wat --sourceMap --validate --debug",
+    "asbuild:optimized": "asc node_modules/as2d/assembly/glue.ts assembly/index -b build/optimized.wasm -t build/optimized.wat --sourceMap --validate --optimize"   
   }
 }
 ```
 
-The `as2d` library also requires `--use Math=JSMath`. Once this step is completed, the compiler is all setup. The next step is to modify the `assembly/index.ts` file.
+Once this step is completed, the compiler is all setup. The next step is to modify the `assembly/index.ts` file.
 
 ```ts
-import "allocator/tlsf";
-// must use absolute paths
-import { getContextById, CanvasRenderingContext2D } from "../node_modules/as2d/assembly/index";
 
-var ctx: CanvasRenderingContext2D;
+import { getContextById, CanvasRenderingContext2D } from "as2d/assembly/index";
+
+var ctx: CanvasRenderingContext2D | null;
 
 export function init(): void {
   ctx = getContextById("main");
 }
 
 export function update(): void {
+  if (ctx === null) { return; } // the context should be initialized
   ctx.clearRect(0, 0, 800, 600);
   ctx.fillText("Hello world!", 200, 200);
   ctx.commit(); // always remember to commit, or you will cause a memory leak
@@ -96,7 +91,7 @@ const ctx = canvas.getContext("2d");
 wasm.useContext("main", ctx);
 
 // once the context is used, the internal `getContextById()` function should now work
-wasm.init(); // this is a custom function you must write to get the canvas reference
+wasm.init(); // this is the web assemly function we exported
 
 // use an update function to draw to the screen
 wasm.update();
